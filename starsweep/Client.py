@@ -396,7 +396,7 @@ class StarSweepClient(BizHawkClient):
                     for pos in stardust_unlock_data[u]["pos"]:
                         location_locks += [(
                             pos,
-                            stardust_unlock_data[u]["code"],
+                            bytes(stardust_unlock_data[u]["code"]),
                             "MainRAM"
                         )]
 
@@ -551,7 +551,7 @@ class StarSweepClient(BizHawkClient):
                                 if score >= target_score:
                                     pending_locations.append(code)
                                     hit_target = True
-                            
+
                             # If Require Attack Modes is enabled, send completion flag
                             if hit_target and require_attack_modes:
                                 finished = False
@@ -560,7 +560,7 @@ class StarSweepClient(BizHawkClient):
                                         finished = True
                                 elif medals[i] == "Gold":
                                     finished = True
-                                    
+
                                 if finished and not self.location_is_checked(code, ctx):
                                     code = self.location_table[
                                         attack_modes[attack_mode] + ": Complete"
@@ -685,7 +685,7 @@ class StarSweepClient(BizHawkClient):
                                 # Check if the current opponent has been beaten
                                 if win_count >= match_count and not self.location_is_checked(code, ctx):
                                     pending_locations.append(code)
-                                    
+
                                     # If this is the required difficulty, send a completion flag
                                     if opponent == len(story_characters) - 1 and i >= required_difficulty:
                                         if is_bonus2_mode > 0:
@@ -696,7 +696,7 @@ class StarSweepClient(BizHawkClient):
                                             code = self.location_table[
                                                 "Story Mode: Complete"
                                             ].ap_code
-                                            
+
                                         if not (self.location_is_checked(code, ctx) or mode_complete):
                                             pending_locations.append(code)
                                             mode_complete = True
