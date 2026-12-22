@@ -56,8 +56,8 @@ To complete the randomizer, you will need to complete each of the three main gam
 ## Special Thanks
 
 * Nep - Creator of [APSkeleton](https://github.com/hoppel16/APSkeleton), which was super helpful as a base for creating this APworld.
-* The [S2AP](https://github.com/Uroogla/S2AP) devs, which I referenced a lot when figuring out how set up the BizHawk Client. (Try the Spyro 2 Archipelago, it's really goo!)
+* The [S2AP](https://github.com/Uroogla/S2AP) devs, which I referenced a lot when figuring out how set up the BizHawk Client. (Try the Spyro 2 Archipelago, it's really good!)
 
 ## AI Disclosure
 
-All code here, aside from what was included in APSkeleton, was hand-written by myself. But I did use a local model (running on my own PC) a few times in a desparate attempt to hunt down some very elusive bugs. It mostly gave me the runaround, but was technically slightly helpful.
+All code here, aside from what was included in APSkeleton, was hand-written by myself. But I did use a local model (running on my own PC) a few times in a desperate attempt to hunt down some very elusive bugs. It mostly gave me the runaround, but was technically slightly helpful.
