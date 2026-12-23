@@ -6,7 +6,7 @@ from typing import Dict
 from .Client import StarSweepClient
 from .Locations import get_location_dict, get_total_locations
 from .Items import create_item, create_item_pool, create_item_table
-from .Options import StarSweepOptions
+from .Options import StarSweepOptions, starsweep_option_groups
 from .Regions import create_regions
 from .Rules import set_rules
 from .Shared import game_modes, attack_modes, get_starting_mode, get_starting_attack_mode
@@ -21,6 +21,7 @@ class StarSweepWeb(WebWorld):
         "setup/en",
         ["petfriendamy"]
     )]
+    option_groups = starsweep_option_groups
 
 class StarSweepWorld(World):
     game = "Puzzle Star Sweep"

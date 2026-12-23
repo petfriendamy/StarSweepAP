@@ -257,6 +257,9 @@ class StarSweepClient(BizHawkClient):
     completed_modes = 0
     completion_items = []
     stardust_key = ""
+    stardust_received_key = ""
+    stardust_received = 0
+    got_stardust = False
     max_difficulty = 0
     has_b1 = False
     has_drj = False
@@ -441,8 +444,9 @@ class StarSweepClient(BizHawkClient):
                     for mode in attack_modes:
                         self.completion_items.append("Completed " + mode)
 
-                # Set a key for current stardust
+                # Set keys for current stardust
                 self.stardust_key = f"starsweep_current_stardust_{ctx.team}_{ctx.slot}"
+                self.stardust_received_key = f"starsweep_received_stardust_{ctx.team}_{ctx.slot}"
                 await ctx.send_msgs([{
                     "cmd": "Get", "keys": [self.stardust_key]
                 }])
@@ -476,8 +480,8 @@ class StarSweepClient(BizHawkClient):
             require_attack_modes = self.options["RequireAttackModes"]
             require_crowns = self.options["IncludeCrownScores"]
             pending_difficulty = 0
-            get_stardust_checks = True
             pending_stardust = 0
+            skipped_stardust = 0
 
             # Get current game mode
             data = (await bizhawk.read(
@@ -714,15 +718,21 @@ class StarSweepClient(BizHawkClient):
             if stored is not None:
                 stardust_from_server = int(stored)
 
-            if stardust < stardust_from_server:
-                get_stardust_checks = False
+            # Sync stardust amount with server
+            if not self.got_stardust:
+                stored = ctx.stored_data.get(self.stardust_received_key, 0)
+                if stored is not None:
+                    self.stardust_received = int(stored)
+                    skipped_stardust = int(stored)
+
                 pending_items += [(
                     stardust_pos,
                     stardust_from_server.to_bytes(4, "little"),
                     "MainRAM"
                 )]
+                self.got_stardust = True
 
-            # update stardust amount on server
+            # Update stardust amount on server
             elif stardust > stardust_from_server:
                 await ctx.send_msgs([{
                     "cmd": "Set",
@@ -817,10 +827,14 @@ class StarSweepClient(BizHawkClient):
 
                     # Stardust
                     elif item_name.endswith("Stardust"):
-                        if get_stardust_checks:
-                            n = item_name.split(' ')
-                            if n[0].isdigit():
-                                pending_stardust += int(n[0])
+                        n = item_name.split(' ')
+                        if n[0].isdigit():
+                            amount = int(n[0])
+                            if skipped_stardust > 0:
+                                skipped_stardust = max(0, skipped_stardust - amount)
+                            else:
+                                pending_stardust += amount
+                                self.stardust_received += amount
                         self.received += 1
 
                     # Completion checks
@@ -847,7 +861,7 @@ class StarSweepClient(BizHawkClient):
                 ))[0]
                 animation_cycle = int.from_bytes(data, "little")
 
-                if game_mode == 0 and animation_cycle == 10:
+                if (game_mode == 0 or game_mode == 12) and animation_cycle == 10:
                     data = (await bizhawk.read(
                         ctx.bizhawk_ctx,
                         [(earned_stardust_pos, 2, "MainRAM")]
@@ -868,6 +882,19 @@ class StarSweepClient(BizHawkClient):
                         pending_stardust.to_bytes(4, "little"),
                         "MainRAM"
                     )]
+
+                # Update received stardust
+                await ctx.send_msgs([
+                    {
+                        "cmd": "Set",
+                        "key": self.stardust_received_key,
+                        "default": 0,
+                        "want_reply": False,
+                        "operations": [
+                            {"operation": "replace", "value": self.stardust_received}
+                        ],
+                    }
+                ])
 
             # Send pending items
             if len(pending_items) > 0:

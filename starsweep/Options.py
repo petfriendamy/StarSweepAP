@@ -1,14 +1,6 @@
-from typing import List, Dict, Any
 from dataclasses import dataclass
 from worlds.AutoWorld import PerGameCommonOptions
-from Options import Choice, OptionGroup, Toggle
-
-def create_option_groups() -> List[OptionGroup]:
-    option_group_list: List[OptionGroup] = []
-    for name, options in ap_option_groups.items():
-        option_group_list.append(OptionGroup(name=name, options=options))
-
-    return option_group_list
+from Options import Choice, Toggle, OptionGroup
 
 class StartingMode(Choice):
     """
@@ -129,10 +121,16 @@ class StarSweepOptions(PerGameCommonOptions):
     RandomStartingCharacter:        RandomStartingCharacter
     CreditsSong:                    CreditsSong
 
-ap_option_groups: Dict[str, List[Any]] = {
-    "General Options": [StartingMode, Attacksanity, StartingAttackMode,
+starsweep_option_groups = [
+    OptionGroup("General Options", [
+        StartingMode, Attacksanity, StartingAttackMode,
         RequiredDifficulty, UnlockLowerDifficultyChecks, RequireAttackModes,
-        IncludeCrownScores],
-    "Additional Checks": [IncludeStardustUnlocks, IncludeTitleScreenEasterEgg],
-    "Cosmetic Options": [RandomStartingCharacter, CreditsSong]
-}
+        IncludeCrownScores
+    ]),
+    OptionGroup("Additional Checks", [
+        IncludeStardustUnlocks, IncludeTitleScreenEasterEgg
+    ]),
+    OptionGroup("Cosmetic Options", [
+        RandomStartingCharacter, CreditsSong
+    ])
+]
