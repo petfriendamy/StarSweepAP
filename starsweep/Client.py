@@ -5,6 +5,8 @@ from NetUtils import ClientStatus
 import worlds._bizhawk as bizhawk
 from worlds._bizhawk.client import BizHawkClient
 
+from .Options import AttackModeSetting
+
 logger = logging.getLogger("Client")
 
 from .Locations import (
@@ -267,8 +269,7 @@ class StarSweepClient(BizHawkClient):
     options = {
         "RequiredDifficulty": 0,
         "UnlockLowerDifficultyChecks": False,
-        "RequireAttackModes": False,
-        "IncludeCrownScores": False,
+        "AttackModeSetting": 0,
         "RandomStartingCharacter": False,
         "CreditsSong": False
     }
@@ -421,6 +422,16 @@ class StarSweepClient(BizHawkClient):
                     if option == "RequiredDifficulty":
                         self.options[option] = int(ctx.slot_data["options"][option])
                         message += difficulties[self.options[option]]
+                    elif option == "AttackModeSetting":
+                        self.options[option] = int(ctx.slot_data["options"][option])
+                        if self.options[option] == 0:
+                            message += "Excluded"
+                        elif self.options[option] == 1:
+                            message += "Included"
+                        elif self.options[option] == 2:
+                            message += "Required"
+                        else:
+                            message += "Require Crowns"
                     elif option == "CreditsSong":
                         self.options[option] = int(ctx.slot_data["options"][option])
                         if self.options[option] == 0:
@@ -440,7 +451,7 @@ class StarSweepClient(BizHawkClient):
                 for mode in game_modes:
                     if is_progression_mode(mode) and mode != "Attack Mode":
                         self.completion_items.append("Completed " + mode)
-                if self.options["RequireAttackModes"]:
+                if self.options["AttackModeSetting"] >= AttackModeSetting.option_required:
                     for mode in attack_modes:
                         self.completion_items.append("Completed " + mode)
 
@@ -477,8 +488,12 @@ class StarSweepClient(BizHawkClient):
             pending_items = []
             required_difficulty = self.options["RequiredDifficulty"]
             unlock_lower = self.options["UnlockLowerDifficultyChecks"]
-            require_attack_modes = self.options["RequireAttackModes"]
-            require_crowns = self.options["IncludeCrownScores"]
+            require_attack_modes = (
+                self.options["AttackModeSetting"] >= AttackModeSetting.option_required
+            )
+            require_crowns = (
+                self.options["AttackModeSetting"] == AttackModeSetting.option_require_crowns
+            )
             pending_difficulty = 0
             pending_stardust = 0
             skipped_stardust = 0

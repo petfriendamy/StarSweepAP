@@ -5,6 +5,7 @@ from .Locations import (
     get_1p_locations_for_difficulty,
     get_story_locations_for_difficulty,
     get_bonus2_locations_for_difficulty)
+from .Options import AttackModeSetting
 from .Shared import *
 
 # from Utils import visualize_regions
@@ -24,8 +25,15 @@ def required_items(require_attack_modes: bool) -> List[str]:
 
 def set_rules(world: "StarSweepWorld"):
     required_difficulty = int(world.options.RequiredDifficulty)
-    require_attack_modes = bool(world.options.RequireAttackModes)
-    require_crowns = bool(world.options.IncludeCrownScores)
+    attack_modes_included = (
+        world.options.AttackModeSetting >= AttackModeSetting.option_included
+    )
+    require_attack_modes = (
+        world.options.AttackModeSetting >= AttackModeSetting.option_required
+    )
+    require_crowns = (
+        world.options.AttackModeSetting == AttackModeSetting.option_require_crowns
+    )
 
     for mode in game_modes:
         if is_progression_mode(mode):
@@ -61,11 +69,15 @@ def set_rules(world: "StarSweepWorld"):
                 location = world.get_location(loc)
                 location.progress_type = LocationProgressType.EXCLUDED
 
-    # Exclude crown scores if not enabled
+    # Exclude attack modes if not included
     if not require_crowns:
+        lower = 3
+        if not attack_modes_included:
+            lower = 0
         for mode in attack_modes:
-            location = world.get_location(mode + ": Crown")
-            location.progress_type = LocationProgressType.EXCLUDED
+            for i in range(lower, len(medals)):
+                location = world.get_location(mode + ": " + medals[i])
+                location.progress_type = LocationProgressType.EXCLUDED
 
     # Set win condition
     required = required_items(require_attack_modes)

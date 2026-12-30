@@ -60,8 +60,7 @@ class StarSweepWorld(World):
             "options": {
                 "RequiredDifficulty": self.options.RequiredDifficulty.value,
                 "UnlockLowerDifficultyChecks": self.options.UnlockLowerDifficultyChecks.value,
-                "RequireAttackModes": self.options.RequireAttackModes.value,
-                "IncludeCrownScores": self.options.IncludeCrownScores.value,
+                "AttackModeSetting": self.options.AttackModeSetting.value,
                 "RandomStartingCharacter": self.options.RandomStartingCharacter.value,
                 "CreditsSong": self.options.CreditsSong.value
             },

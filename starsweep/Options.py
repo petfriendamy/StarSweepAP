@@ -57,22 +57,20 @@ class UnlockLowerDifficultyChecks(Toggle):
     display_name = "Unlock Lower Difficulty Checks"
     default = True
 
-class RequireAttackModes(Toggle):
+class AttackModeSetting(Choice):
     """
-    This determines whether or not completing all of the attack modes is required
-    for completion. Off by default.
+    This determines how to handle Attack Modes, with the following options:
+    Excluded: No progression items will be included in the Attack Modes.
+    Included: Progression items may be found in Attack Modes. (Default)
+    Required: You must complete all six Attack Modes to complete the randomizer.
+    Require Crowns: You must get crown scores in all six Attack Modes.
     """
-    display_name = "Require Attack Modes"
-    default = False
-
-class IncludeCrownScores(Toggle):
-    """
-    This determines whether or not to include the crown scores from attack mode
-    as checks. If Require Attack Modes is enabled, this also means that you must
-    get a crown in each attack mode to complete the randomizer. Off by default.
-    """
-    display_name = "Include Crown Scores"
-    default = False
+    display_name = "Attack Mode Setting"
+    option_excluded = 0
+    option_included = 1
+    option_required = 2
+    option_require_crowns = 3
+    default = option_included
 
 class IncludeStardustUnlocks(Toggle):
     """
@@ -114,8 +112,7 @@ class StarSweepOptions(PerGameCommonOptions):
     StartingAttackMode:             StartingAttackMode
     RequiredDifficulty:             RequiredDifficulty
     UnlockLowerDifficultyChecks:    UnlockLowerDifficultyChecks
-    RequireAttackModes:             RequireAttackModes
-    IncludeCrownScores:             IncludeCrownScores
+    AttackModeSetting:              AttackModeSetting
     IncludeStardustUnlocks:         IncludeStardustUnlocks
     IncludeTitleScreenEasterEgg:    IncludeTitleScreenEasterEgg
     RandomStartingCharacter:        RandomStartingCharacter
@@ -124,11 +121,10 @@ class StarSweepOptions(PerGameCommonOptions):
 starsweep_option_groups = [
     OptionGroup("General Options", [
         StartingMode, Attacksanity, StartingAttackMode,
-        RequiredDifficulty, UnlockLowerDifficultyChecks, RequireAttackModes,
-        IncludeCrownScores
+        RequiredDifficulty, UnlockLowerDifficultyChecks
     ]),
     OptionGroup("Additional Checks", [
-        IncludeStardustUnlocks, IncludeTitleScreenEasterEgg
+        AttackModeSetting, IncludeStardustUnlocks, IncludeTitleScreenEasterEgg
     ]),
     OptionGroup("Cosmetic Options", [
         RandomStartingCharacter, CreditsSong
